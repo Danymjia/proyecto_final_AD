@@ -130,13 +130,13 @@ Las pruebas de carga se ejecutaron en modo *headless* utilizando Locust contra l
 ### Uso de Recursos del Clúster (`docker stats`)
 
 - **Contenedores de Aplicación**:
-  - `app_nodo1` (Peso 3): CPU 10.85%, Memoria 195.4 MiB, Tráfico Red ~3.2 MB
-  - `app_nodo2` (Peso 2): CPU 15.81%, Memoria 195.6 MiB, Tráfico Red ~4.8 MB
-  - `app_nodo3` (Peso 1): CPU 5.57%, Memoria 193.1 MiB, Tráfico Red ~1.6 MB
+  - `app_nodo1` (Peso 3): CPU 5.50%, Memoria 191.6 MiB, Tráfico Red **392 kB / 1.24 MB** (~**50.0%** del tráfico backend)
+  - `app_nodo2` (Peso 2): CPU 4.98%, Memoria 192.5 MiB, Tráfico Red **273 kB / 822 kB** (~**33.3%** del tráfico backend)
+  - `app_nodo3` (Peso 1): CPU 1.58%, Memoria 192.7 MiB, Tráfico Red **144 kB / 396 kB** (~**16.7%** del tráfico backend)
 - **Balanceador e Infraestructura de Datos**:
-  - `nginx_balancer`: CPU 2.55%, Memoria 2.9 MiB
-  - `mysql-master`: CPU 9.73%, Memoria 429.8 MiB
-  - `mysql-slave`: CPU 1.05%, Memoria 420.6 MiB
+  - `nginx_balancer`: CPU 1.28%, Memoria 2.6 MiB, Tráfico Red 2.4 MB / 2.39 MB
+  - `mysql-master`: CPU 4.97%, Memoria 430.1 MiB
+  - `mysql-slave`: CPU 0.53%, Memoria 420.6 MiB
 
 ---
 
