@@ -27,8 +27,6 @@ services:
       context: ./app
     container_name: app_nodo1
     restart: always
-    ports:
-      - "5000:5000"
     environment:
       - FLASK_APP=app.py
       - SECRET_KEY=super-secret-key-distribuido-2026
@@ -38,6 +36,46 @@ services:
       - MYSQL_USER=tareas_user
       - MYSQL_PASSWORD=tareas_password
       - NODE_NAME=nodo1
+    depends_on:
+      mysql-master:
+        condition: service_healthy
+    networks:
+      - tareas_net
+
+  app_nodo2:
+    build:
+      context: ./app
+    container_name: app_nodo2
+    restart: always
+    environment:
+      - FLASK_APP=app.py
+      - SECRET_KEY=super-secret-key-distribuido-2026
+      - MYSQL_HOST=mysql-master
+      - MYSQL_PORT=3306
+      - MYSQL_DATABASE=tareas_db
+      - MYSQL_USER=tareas_user
+      - MYSQL_PASSWORD=tareas_password
+      - NODE_NAME=nodo2
+    depends_on:
+      mysql-master:
+        condition: service_healthy
+    networks:
+      - tareas_net
+
+  app_nodo3:
+    build:
+      context: ./app
+    container_name: app_nodo3
+    restart: always
+    environment:
+      - FLASK_APP=app.py
+      - SECRET_KEY=super-secret-key-distribuido-2026
+      - MYSQL_HOST=mysql-master
+      - MYSQL_PORT=3306
+      - MYSQL_DATABASE=tareas_db
+      - MYSQL_USER=tareas_user
+      - MYSQL_PASSWORD=tareas_password
+      - NODE_NAME=nodo3
     depends_on:
       mysql-master:
         condition: service_healthy

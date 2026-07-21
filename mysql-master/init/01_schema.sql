@@ -35,12 +35,16 @@ CREATE TABLE IF NOT EXISTS entregas (
     CONSTRAINT uq_tarea_estudiante UNIQUE (tarea_id, estudiante_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 4. Creación explícita del usuario de replicación
+-- 4. Creación del usuario de aplicación dedicado (no root)
+CREATE USER IF NOT EXISTS 'tareas_user'@'%' IDENTIFIED BY 'tareas_password';
+GRANT ALL PRIVILEGES ON tareas_db.* TO 'tareas_user'@'%';
+
+-- 5. Creación explícita del usuario de replicación
 CREATE USER IF NOT EXISTS 'repl'@'%' IDENTIFIED BY 'repl_password';
 GRANT REPLICATION SLAVE ON *.* TO 'repl'@'%';
 FLUSH PRIVILEGES;
 
--- 5. Precarga de datos de prueba
+-- 6. Precarga de datos de prueba
 
 -- Estudiantes (Contraseña por defecto: password123)
 INSERT INTO estudiantes (codigo, nombre, email, password_hash) VALUES
