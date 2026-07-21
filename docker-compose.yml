@@ -1,0 +1,52 @@
+services:
+  mysql-master:
+    image: mysql:8.0
+    container_name: mysql-master
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: tareas_db
+      MYSQL_USER: tareas_user
+      MYSQL_PASSWORD: tareas_password
+    ports:
+      - "33066:3306"
+    volumes:
+      - ./mysql-master/my.cnf:/etc/mysql/conf.d/my.cnf
+      - ./mysql-master/init:/docker-entrypoint-initdb.d
+      - mysql_master_data:/var/lib/mysql
+    networks:
+      - tareas_net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -u root -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app_nodo1:
+    build:
+      context: ./app
+    container_name: app_nodo1
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_APP=app.py
+      - SECRET_KEY=super-secret-key-distribuido-2026
+      - MYSQL_HOST=mysql-master
+      - MYSQL_PORT=3306
+      - MYSQL_DATABASE=tareas_db
+      - MYSQL_USER=tareas_user
+      - MYSQL_PASSWORD=tareas_password
+      - NODE_NAME=nodo1
+    depends_on:
+      mysql-master:
+        condition: service_healthy
+    networks:
+      - tareas_net
+
+networks:
+  tareas_net:
+    driver: bridge
+
+volumes:
+  mysql_master_data:
