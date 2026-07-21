@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tarea.titulo }} - DistriTask{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <a href="{{ url_for('tareas.listar_tareas') }}" class="btn btn-outline-secondary btn-sm mb-4">
+            <i class="bi bi-arrow-left"></i> Volver a la lista
+        </a>
+
+        <div class="card shadow-lg p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <span class="badge bg-secondary font-monospace mb-2">{{ tarea.codigo }}</span>
+                    <h2 class="fw-bold text-light mb-1">{{ tarea.titulo }}</h2>
+                </div>
+                {% if entrega_previa %}
+                    <span class="badge bg-success fs-6"><i class="bi bi-check-circle-fill me-1"></i> Ya Entregada</span>
+                {% elif tarea.esta_vencida %}
+                    <span class="badge bg-danger fs-6"><i class="bi bi-clock-history me-1"></i> Plazo Vencido</span>
+                {% else %}
+                    <span class="badge bg-primary fs-6"><i class="bi bi-lightning-charge-fill me-1"></i> Disponible</span>
+                {% endif %}
+            </div>
+
+            <div class="p-3 bg-dark rounded border border-secondary mb-4">
+                <h6 class="text-info fw-bold mb-2"><i class="bi bi-file-text me-1"></i> Descripción de la tarea:</h6>
+                <p class="text-light mb-0 style-description" style="white-space: pre-line;">{{ tarea.descripcion }}</p>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 text-secondary border-bottom border-secondary pb-3 mb-4">
+                <div><i class="bi bi-calendar-x text-warning me-1"></i> Límite: <strong class="text-light">{{ tarea.fecha_limite.strftime('%Y-%m-%d %H:%M') }}</strong></div>
+            </div>
+
+            <!-- Sección de Formulario o Estado de Entrega -->
+            {% if entrega_previa %}
+                <div class="alert alert-success border-success bg-dark text-light p-4">
+                    <h5 class="fw-bold text-success"><i class="bi bi-check2-all me-2"></i> Tu respuesta entregada</h5>
+                    <p class="small text-secondary mb-2">Fecha de entrega: {{ entrega_previa.fecha_entrega.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                    <div class="p-3 bg-body-tertiary rounded border border-secondary text-light font-monospace" style="white-space: pre-wrap;">{{ entrega_previa.respuesta_texto }}</div>
+                </div>
+            {% elif tarea.esta_vencida %}
+                <div class="alert alert-danger border-danger bg-dark text-light p-4">
+                    <h5 class="fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i> Tarea Vencida</h5>
+                    <p class="mb-0">La fecha límite para enviar esta tarea fue el <strong>{{ tarea.fecha_limite.strftime('%Y-%m-%d a las %H:%M') }}</strong>. El sistema no permite envíos fuera de plazo.</p>
+                </div>
+            {% else %}
+                <h4 class="fw-bold mb-3"><i class="bi bi-send text-info me-2"></i> Entregar Respuesta</h4>
+                <form method="POST" action="{{ url_for('entregas.entregar_tarea', tarea_id=tarea.id) }}">
+                    <div class="mb-3">
+                        <label for="respuesta_texto" class="form-label text-light">Tu respuesta o solución (Texto):</label>
+                        <textarea class="form-control bg-dark text-light border-secondary" id="respuesta_texto" name="respuesta_texto" rows="6" placeholder="Escribe aquí tu respuesta detallada a la tarea..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send-fill me-2"></i> Enviar Entrega
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

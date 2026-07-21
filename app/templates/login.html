@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar Sesión - DistriTask{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card p-4 shadow-lg border-0">
+            <div class="text-center mb-4">
+                <i class="bi bi-shield-lock-fill display-4 text-info"></i>
+                <h3 class="mt-2 fw-bold">Acceso a Estudiantes</h3>
+                <p class="text-secondary small">Ingrese su código de estudiante o correo institucional</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <div class="mb-3">
+                    <label for="login_identifier" class="form-label text-light">Código o Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-person-fill"></i></span>
+                        <input type="text" class="form-control bg-dark text-light border-secondary" id="login_identifier" name="login_identifier" placeholder="Ej: EST001 o juan@universidad.edu" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label text-light">Contraseña</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-key-fill"></i></span>
+                        <input type="password" class="form-control bg-dark text-light border-secondary" id="password" name="password" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="bi bi-box-arrow-in-right me-2"></i> Iniciar Sesión
+                </button>
+            </form>
+
+            <div class="mt-4 p-3 bg-dark rounded border border-secondary">
+                <small class="text-info fw-bold d-block mb-1"><i class="bi bi-info-circle me-1"></i> Credenciales de prueba:</small>
+                <div class="small text-secondary">
+                    <div><code>EST001</code> / <code>password123</code> (Juan Pérez)</div>
+                    <div><code>EST002</code> / <code>password123</code> (María Gómez)</div>
+                    <div><code>EST003</code> / <code>password123</code> (Carlos Rodríguez)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
