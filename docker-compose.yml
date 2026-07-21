@@ -3,6 +3,7 @@ services:
     image: mysql:8.0
     container_name: mysql-master
     restart: always
+    command: --server-id=1 --log-bin=mysql-bin --binlog-do-db=tareas_db --binlog-format=ROW
     environment:
       MYSQL_ROOT_PASSWORD: root_password
       MYSQL_DATABASE: tareas_db
@@ -21,6 +22,26 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  mysql-slave:
+    image: mysql:8.0
+    container_name: mysql-slave
+    restart: always
+    command: --server-id=2 --relay-log=relay-bin --read-only=1
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: tareas_db
+    ports:
+      - "33067:3306"
+    volumes:
+      - ./mysql-slave/my.cnf:/etc/mysql/conf.d/my.cnf
+      - ./mysql-slave/init:/docker-entrypoint-initdb.d
+      - mysql_slave_data:/var/lib/mysql
+    depends_on:
+      mysql-master:
+        condition: service_healthy
+    networks:
+      - tareas_net
 
   app_nodo1:
     build:
@@ -103,3 +124,4 @@ networks:
 
 volumes:
   mysql_master_data:
+  mysql_slave_data:

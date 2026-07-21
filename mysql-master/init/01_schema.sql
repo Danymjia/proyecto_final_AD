@@ -36,11 +36,13 @@ CREATE TABLE IF NOT EXISTS entregas (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 4. Creación del usuario de aplicación dedicado (no root)
-CREATE USER IF NOT EXISTS 'tareas_user'@'%' IDENTIFIED BY 'tareas_password';
+CREATE USER IF NOT EXISTS 'tareas_user'@'%' IDENTIFIED WITH mysql_native_password BY 'tareas_password';
+ALTER USER 'tareas_user'@'%' IDENTIFIED WITH mysql_native_password BY 'tareas_password';
 GRANT ALL PRIVILEGES ON tareas_db.* TO 'tareas_user'@'%';
 
--- 5. Creación explícita del usuario de replicación
-CREATE USER IF NOT EXISTS 'repl'@'%' IDENTIFIED BY 'repl_password';
+-- 5. Creación del usuario de replicación con mysql_native_password
+CREATE USER IF NOT EXISTS 'repl'@'%' IDENTIFIED WITH mysql_native_password BY 'repl_password';
+ALTER USER 'repl'@'%' IDENTIFIED WITH mysql_native_password BY 'repl_password';
 GRANT REPLICATION SLAVE ON *.* TO 'repl'@'%';
 FLUSH PRIVILEGES;
 
