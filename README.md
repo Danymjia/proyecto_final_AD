@@ -1,61 +1,169 @@
 # Sistema Distribuido de Envío de Tareas
 
-Sistema web distribuido desarrollado en Python/Flask para la entrega de tareas por parte de estudiantes, con balanceo de carga por pesos vía NGINX, replicación asíncrona Master-Slave en MySQL 8.0 y orquestación con Docker Compose.
+Un sistema distribuido completo, escalable y tolerante a fallos para la gestión y entrega de tareas universitarias, construido con **Flask (Python)**, **NGINX**, **MySQL 8.0 Master-Slave** y orquestado mediante **Docker Compose**.
 
 ---
 
-## Arquitectura del Sistema
+## 🏛️ Arquitectura del Sistema
 
 ```
-Usuario / Locust → NGINX (Weight 3:2:1) → [app_nodo1 | app_nodo2 | app_nodo3]
-                                                   │
-                                                   ▼
-                                           MySQL Master (Read/Write)
-                                                   │ (Binlog Replication)
-                                                   ▼
-                                           MySQL Slave (Read-Only Replica)
+                      +-----------------------------+
+                      |       Navegador / HTTP      |
+                      +--------------+--------------+
+                                     | (Puerto 80)
+                                     v
+                      +-----------------------------+
+                      |   NGINX Load Balancer       |
+                      |  (Upstream Weight 3:2:1)    |
+                      +--+-----------+-----------+--+
+                         |           |           |
+             Weight=3    |  Weight=2 |  Weight=1 |
+             (50% carga)             (33.3%)     (16.7%)
+                         v           v           v
+                     +-------+   +-------+   +-------+
+                     | App   |   | App   |   | App   |
+                     | Nodo1 |   | Nodo2 |   | Nodo3 |
+                     +---+---+   +---+---+   +---+---+
+                         |           |           |
+                         +-----+-----+-----------+
+                               |
+                               v
+                     +-------------------+
+                     |   MySQL Master    |
+                     | (Escritura/Lec.)  |
+                     +---------+---------+
+                               |
+                               | Replicación binlog
+                               v
+                     +-------------------+
+                     |    MySQL Slave    |
+                     | (Réplica Lectura) |
+                     +-------------------+
 ```
 
 ---
 
-## 5 Puntos de Configuración y Seguridad
+## 🚀 Guía de Inicio Rápido
 
-1. **Usuario Dedicado de Aplicación**:
-   - La aplicación web interactúa con MySQL a través del usuario no-root `tareas_user` (con contraseña `tareas_password`) que posee permisos otorgados exclusivamente sobre la base de datos `tareas_db`.
-2. **Usuario Dedicado de Replicación**:
-   - El usuario `repl` (contraseña `repl_password`) gestiona la replicación binlog entre `mysql-master` y `mysql-slave`.
-3. **Red Interna Aislada**:
-   - Los nodos `app_nodo1`, `app_nodo2` y `app_nodo3` solo escuchan en el puerto `5000` dentro de la red privada `tareas_net` y NO exponen puertos directamente al host. Únicamente NGINX expone el puerto `80` públicamente.
-4. **Verificación de Salud e Idempotencia**:
-   - `mysql-master` incluye `healthcheck` con `mysqladmin ping -u root -p$$MYSQL_ROOT_PASSWORD`.
-   - `01_setup_slave.sh` verifica `SHOW SLAVE STATUS` antes de reconfigurar la replicación para garantizar idempotencia al reiniciar contenedores.
-5. **Ajuste de Workers Gunicorn (Nota para Fase 6)**:
-   - Para las pruebas de carga masiva con Locust en la Fase 6, la configuración de Gunicorn en `app/Dockerfile` puede ajustarse aumentando el número de `--workers` y `--threads` por nodo para maximizar el rendimiento distribuido del clúster.
+### Requisitos Previos
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) en ejecución.
+- Python 3.10+ (para ejecutar la suite de pruebas local).
+
+### Pasos de Despliegue con Docker Compose
+
+1. **Clonar el repositorio**:
+   ```bash
+   git clone <url-del-repositorio>
+   cd "Proyecto Final"
+   ```
+
+2. **Iniciar el Clúster Distribuido**:
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. **Verificar el estado de los contenedores**:
+   ```bash
+   docker compose ps
+   ```
+   *Debe mostrar los 6 contenedores (`nginx_balancer`, `app_nodo1`, `app_nodo2`, `app_nodo3`, `mysql-master`, `mysql-slave`) en estado `Up`.*
+
+4. **Acceder a la Aplicación**:
+   Navega en tu explorador web a:
+   [http://localhost](http://localhost)
 
 ---
 
-## Reset Limpio del Entorno
+## 🔑 Credenciales de Prueba
 
-Si requieres reiniciar el entorno por completo y forzar la re-ejecución de los scripts de inicialización SQL (`01_schema.sql` y `01_setup_slave.sh`), debes eliminar los volúmenes persistentes asociados ejecutando:
+El sistema precarga automáticamente 100 estudiantes de prueba en la base de datos:
+
+- **Código de Estudiante**: `EST001`, `EST002`, ..., `EST100`
+- **Contraseña**: `password123`
+
+---
+
+## ⚠️ Reset Limpio del Entorno
+
+> **IMPORTANTE:** Los scripts de inicialización de la base de datos en `/docker-entrypoint-initdb.d/` (`01_schema.sql` en Master y `00_schema.sql`/`01_setup_slave.sh` en Slave) **solo se ejecutan automáticamente la primera vez que los volúmenes de datos de MySQL están totalmente vacíos**.
+
+Para reiniciar completamente el clúster desde cero, eliminando volúmenes persistentes y permitiendo una re-inicialización limpia del esquema y la replicación, ejecuta:
 
 ```bash
 docker compose down -v
 ```
 
-> **Nota:** No uses únicamente `docker compose down`, ya que esto conservaría los volúmenes de MySQL (`mysql_master_data` y `mysql_slave_data`) e impedirá la inicialización limpia del esquema y la réplica.
+> ❌ **Nota:** No uses solo `docker compose down`, ya que preservará los volúmenes `mysql_master_data` y `mysql_slave_data`, impidiendo que los scripts de inicialización SQL se vuelvan a ejecutar.
 
 ---
 
-## Guía de Despliegue
+## 🧪 Ejecución de Pruebas
 
+### 1. Entorno Virtual Python (Local)
 ```bash
-# 1. Clonar repositorio
-git clone <url-repositorio>
-cd proyecto-tareas-distribuido
+python -m venv .venv
+# En Windows:
+.venv\Scripts\activate
+pip install -r app/requirements.txt
+```
 
-# 2. Levantar la infraestructura distribuida
-docker compose up -d --build
+### 2. Pruebas Funcionales (Pytest)
+Para ejecutar la suite automatizada de pruebas funcionales (login, entregas, plazo vencido, entrega duplicada, identificador del nodo):
+```bash
+pytest tests/test_functional.py -v
+```
 
-# 3. Verificar estado de los contenedores
-docker compose ps
+### 3. Prueba de Verificación de Replicación MySQL Master-Slave
+Para validar la propagación de transacciones en tiempo real entre el nodo Master y la réplica Slave:
+```bash
+python tests/test_replication.py
+```
+
+### 4. Pruebas de Carga Concurrente (Locust)
+Ejecuta la simulación de pruebas de carga en modo headless contra NGINX:
+```bash
+# 10 usuarios concurrentes
+locust -f tests/locustfile.py --headless -u 10 -r 2 --run-time 20s --host http://localhost
+
+# 50 usuarios concurrentes
+locust -f tests/locustfile.py --headless -u 50 -r 10 --run-time 20s --host http://localhost
+
+# 100 usuarios concurrentes
+locust -f tests/locustfile.py --headless -u 100 -r 20 --run-time 20s --host http://localhost
+```
+
+---
+
+## 📂 Estructura del Proyecto
+
+```
+.
+├── app/
+│   ├── routes/             # Controladores Blueprint (auth, tareas, entregas)
+│   ├── templates/          # Plantillas HTML con Jinja2 y Bootstrap 5
+│   ├── app.py              # Creación e inicialización de la app Flask
+│   ├── config.py           # Configuración (SQLAlchemy, Pool, SECRET_KEY, NODE_NAME)
+│   ├── Dockerfile          # Imagen de contenedor Python + Gunicorn
+│   ├── models.py            # Modelos ORM (Estudiante, Tarea, Entrega)
+│   ├── requirements.txt    # Dependencias de la aplicación
+│   └── seed.py             # Script de población inicial de datos
+├── mysql-master/
+│   ├── init/
+│   │   ├── 01_schema.sql   # Esquema, permisos repl/tareas_user y 100 estudiantes
+│   └── my.cnf              # Configuración MySQL Master (binlog)
+├── mysql-slave/
+│   ├── init/
+│   │   ├── 00_schema.sql   # Creación de tablas previa a setup slave
+│   │   └── 01_setup_slave.sh # Script automatizado idempotente de replicación
+│   └── my.cnf              # Configuración MySQL Slave (read-only)
+├── nginx/
+│   └── nginx.conf          # Configuración del balanceador con pesos 3:2:1
+├── tests/
+│   ├── locustfile.py       # Escenario de pruebas de carga Locust
+│   ├── test_functional.py  # Suite Pytest de pruebas funcionales
+│   ├── test_nginx_distribution.py # Verificación de pesos NGINX
+│   └── test_replication.py # Verificación en vivo Master-Slave
+├── docker-compose.yml      # Orquestación de los 6 contenedores
+├── informe_tecnico.md      # Informe técnico completo del proyecto
+└── README.md               # Guía principal de uso
 ```
