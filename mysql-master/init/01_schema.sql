@@ -46,16 +46,34 @@ ALTER USER 'repl'@'%' IDENTIFIED WITH mysql_native_password BY 'repl_password';
 GRANT REPLICATION SLAVE ON *.* TO 'repl'@'%';
 FLUSH PRIVILEGES;
 
--- 6. Precarga de datos de prueba
+-- 6. Procedimiento para generar 100 estudiantes de prueba (EST001 - EST100)
+DELIMITER //
+CREATE PROCEDURE PopulateEstudiantes()
+BEGIN
+    DECLARE i INT DEFAULT 1;
+    DECLARE code_str VARCHAR(20);
+    DECLARE email_str VARCHAR(150);
+    DECLARE pwd_hash VARCHAR(255);
+    
+    SET pwd_hash = 'scrypt:32768:8:1$UTpkuiJKctrseLSP$d3a5a3fa8a2d969bb1c613ac7d935447ee8c3872bcb7a852d27aa4d8057ad4d801febbf2742963cfbeedb1df973e5007976053ac06af0b143c2259d8bb75b61f';
 
--- Estudiantes (Contraseña por defecto: password123)
-INSERT INTO estudiantes (codigo, nombre, email, password_hash) VALUES
-('EST001', 'Juan Pérez', 'juan.perez@estudiante.edu', 'scrypt:32768:8:1$UTpkuiJKctrseLSP$d3a5a3fa8a2d969bb1c613ac7d935447ee8c3872bcb7a852d27aa4d8057ad4d801febbf2742963cfbeedb1df973e5007976053ac06af0b143c2259d8bb75b61f'),
-('EST002', 'María Gómez', 'maria.gomez@estudiante.edu', 'scrypt:32768:8:1$UTpkuiJKctrseLSP$d3a5a3fa8a2d969bb1c613ac7d935447ee8c3872bcb7a852d27aa4d8057ad4d801febbf2742963cfbeedb1df973e5007976053ac06af0b143c2259d8bb75b61f'),
-('EST003', 'Carlos Rodríguez', 'carlos.rodriguez@estudiante.edu', 'scrypt:32768:8:1$UTpkuiJKctrseLSP$d3a5a3fa8a2d969bb1c613ac7d935447ee8c3872bcb7a852d27aa4d8057ad4d801febbf2742963cfbeedb1df973e5007976053ac06af0b143c2259d8bb75b61f')
-ON DUPLICATE KEY UPDATE nombre=VALUES(nombre);
+    WHILE i <= 100 DO
+        SET code_str = CONCAT('EST', LPAD(i, 3, '0'));
+        SET email_str = CONCAT('est', LPAD(i, 3, '0'), '@estudiante.edu');
+        
+        INSERT INTO estudiantes (codigo, nombre, email, password_hash)
+        VALUES (code_str, CONCAT('Estudiante ', i), email_str, pwd_hash)
+        ON DUPLICATE KEY UPDATE nombre=VALUES(nombre);
+        
+        SET i = i + 1;
+    END WHILE;
+END //
+DELIMITER ;
 
--- Tareas (3 activas en el futuro, 2 vencidas en el pasado)
+CALL PopulateEstudiantes();
+DROP PROCEDURE PopulateEstudiantes;
+
+-- 7. Precarga de Tareas (3 activas en el futuro, 2 vencidas en el pasado)
 INSERT INTO tareas (codigo, titulo, descripcion, fecha_limite) VALUES
 ('TAR-101', 'Sistemas Distribuidos: Algoritmos de Consenso', 'Implementar un resumen ejecutivo y análisis comparativo entre Raft y Paxos para sistemas tolerantes a fallos.', DATE_ADD(NOW(), INTERVAL 5 DAY)),
 ('TAR-102', 'Redes: Simulación de Balanceo NGINX', 'Configurar un clúster NGINX con pesos para repartir carga entre 3 réplicas web y documentar la distribución.', DATE_ADD(NOW(), INTERVAL 3 DAY)),

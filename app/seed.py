@@ -11,24 +11,26 @@ if parent_dir not in sys.path:
 
 from app import app
 from extensions import db
-from models import Estudiante, Tarea, Entrega
+from models import Estudiante, Tarea
 
 def seed_database():
     with app.app_context():
         db.create_all()
         print("[+] Verificando datos iniciales...")
 
-        # 1. Precargar Estudiantes
-        if Estudiante.query.count() == 0:
-            estudiantes = [
-                Estudiante(codigo="EST001", nombre="Juan Pérez", email="juan.perez@estudiante.edu"),
-                Estudiante(codigo="EST002", nombre="María Gómez", email="maria.gomez@estudiante.edu"),
-                Estudiante(codigo="EST003", nombre="Carlos Rodríguez", email="carlos.rodriguez@estudiante.edu"),
-            ]
-            for est in estudiantes:
-                est.set_password("password123")
-                db.session.add(est)
-            print("  [OK] 3 estudiantes creados.")
+        # 1. Precargar 100 Estudiantes para Pruebas de Carga Concurrente sin colisiones
+        if Estudiante.query.count() < 100:
+            print("  [.] Generando 100 estudiantes de prueba (EST001 - EST100)...")
+            password_test = "password123"
+            for i in range(1, 101):
+                code = f"EST{i:03d}"
+                email = f"est{i:03d}@estudiante.edu"
+                if not Estudiante.query.filter_by(codigo=code).first():
+                    est = Estudiante(codigo=code, nombre=f"Estudiante {i}", email=email)
+                    est.set_password(password_test)
+                    db.session.add(est)
+            db.session.commit()
+            print("  [OK] 100 estudiantes listos en la base de datos.")
 
         # 2. Precargar Tareas (al menos 5 tareas con distintas fechas límite)
         if Tarea.query.count() == 0:
@@ -67,9 +69,9 @@ def seed_database():
             ]
             for tar in tareas:
                 db.session.add(tar)
+            db.session.commit()
             print("  [OK] 5 tareas creadas (3 activas, 2 vencidas).")
 
-        db.session.commit()
         print("[SUCCESS] Semilla de datos completada exitosamente!")
 
 if __name__ == '__main__':

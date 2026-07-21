@@ -30,4 +30,13 @@ class Config:
         SQLALCHEMY_DATABASE_URI = f"sqlite:///{os.path.join(base_dir, 'app.db')}"
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    
+    # Configuración explícita del Pool de Conexiones de SQLAlchemy
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        'pool_size': 5,
+        'max_overflow': 5,
+        'pool_recycle': 280,
+        'pool_pre_ping': True
+    }
+
     NODE_NAME = os.environ.get('NODE_NAME', os.environ.get('HOSTNAME', 'nodo_local'))
