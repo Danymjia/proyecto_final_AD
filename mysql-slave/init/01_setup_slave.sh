@@ -30,18 +30,11 @@ done
 
 echo "[+] Conexión establecida con mysql-master."
 
-# 3. Obtención dinámica de SHOW MASTER STATUS (archivo binlog y posición actual)
-MASTER_STATUS=$(mysql -h "$MASTER_HOST" -u root -p"$MYSQL_ROOT_PWD" -N -e "SHOW MASTER STATUS;" 2>/dev/null || true)
+# 3. Iniciar replicación desde el inicio del binlog (mysql-bin.000001 pos 4) para sincronizar esquema y datos iniciales
+LOG_FILE="mysql-bin.000001"
+LOG_POS=4
 
-if [ -z "$MASTER_STATUS" ]; then
-    echo "[-] Error: No se pudo obtener SHOW MASTER STATUS de mysql-master. Verifique que log-bin esté habilitado."
-    exit 1
-fi
-
-LOG_FILE=$(echo "$MASTER_STATUS" | awk '{print $1}')
-LOG_POS=$(echo "$MASTER_STATUS" | awk '{print $2}')
-
-echo "[+] Datos de replicación obtenidos de mysql-master:"
+echo "[+] Datos de replicación configurados para inicio completo:"
 echo "    - Archivo Log: $LOG_FILE"
 echo "    - Posición Log: $LOG_POS"
 

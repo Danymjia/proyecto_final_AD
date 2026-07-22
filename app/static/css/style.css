@@ -1,78 +1,231 @@
 :root {
-    --bg-dark: #0f172a;
-    --card-bg: #1e293b;
-    --border-color: #334155;
-    --accent-blue: #38bdf8;
-    --accent-indigo: #6366f1;
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
+    --bg-main: #f8fafc;
+    --card-bg: #ffffff;
+    --border-color: #e2e8f0;
+    --border-hover: #fecdd3;
+    
+    --accent-crimson: #ff1744;
+    --accent-crimson-hover: #d50032;
+    --crimson-light: #fff1f2;
+    
+    --text-primary: #0f172a;
+    --text-secondary: #64748b;
+    --text-muted: #94a3b8;
+    
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+    --shadow-hover: 0 16px 32px rgba(255, 23, 68, 0.12);
 }
 
 body {
-    background-color: var(--bg-dark);
+    background-color: var(--bg-main);
     color: var(--text-primary);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    margin: 0;
 }
 
+/* Navbar GoDocs Style */
 .navbar {
-    background-color: rgba(30, 41, 59, 0.95) !important;
-    backdrop-filter: blur(10px);
+    background-color: #ffffff !important;
     border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    padding: 0.85rem 0;
 }
 
-.navbar-brand {
-    font-weight: 700;
+.brand-icon-box {
+    width: 40px;
+    height: 40px;
+    background-color: var(--accent-crimson);
+    color: #ffffff;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    box-shadow: 0 4px 12px rgba(255, 23, 68, 0.3);
+}
+
+.brand-text {
+    font-weight: 800;
+    font-size: 1.35rem;
+    color: var(--text-primary);
     letter-spacing: -0.5px;
-    background: linear-gradient(135deg, #38bdf8, #818cf8);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
 }
 
+.nav-link {
+    color: var(--text-secondary) !important;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.5rem 1rem !important;
+    transition: color 0.2s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: var(--accent-crimson) !important;
+}
+
+/* Custom Cards GoDocs Theme */
 .card {
     background-color: var(--card-bg);
     border: 1px solid var(--border-color);
-    border-radius: 12px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
 }
 
 .card-hover:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.15);
-    border-color: #475569;
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--border-hover);
 }
 
+.icon-badge-red {
+    width: 44px;
+    height: 44px;
+    background-color: var(--accent-crimson);
+    color: #ffffff;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    box-shadow: 0 4px 10px rgba(255, 23, 68, 0.25);
+}
+
+/* Custom Crimson Buttons */
 .btn-primary {
-    background: linear-gradient(135deg, #0284c7, #4f46e5);
-    border: none;
+    background-color: var(--accent-crimson) !important;
+    border-color: var(--accent-crimson) !important;
+    color: #ffffff !important;
     font-weight: 600;
-    padding: 0.6rem 1.25rem;
-    border-radius: 8px;
+    border-radius: 10px;
+    padding: 0.6rem 1.4rem;
+    box-shadow: 0 4px 14px rgba(255, 23, 68, 0.3);
     transition: all 0.2s ease;
 }
 
-.btn-primary:hover {
-    background: linear-gradient(135deg, #0369a1, #4338ca);
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--accent-crimson-hover) !important;
+    border-color: var(--accent-crimson-hover) !important;
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+    box-shadow: 0 6px 18px rgba(255, 23, 68, 0.4);
 }
 
+.btn-outline-primary, .btn-outline-info {
+    border: 1.5px solid var(--accent-crimson) !important;
+    color: var(--accent-crimson) !important;
+    background: transparent !important;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.55rem 1.2rem;
+    transition: all 0.2s ease;
+}
+
+.btn-outline-primary:hover, .btn-outline-info:hover {
+    background-color: var(--accent-crimson) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 23, 68, 0.25);
+}
+
+.btn-outline-danger {
+    border: 1.5px solid #ef4444 !important;
+    color: #ef4444 !important;
+    background: transparent !important;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.btn-outline-danger:hover {
+    background-color: #ef4444 !important;
+    color: #ffffff !important;
+}
+
+.btn-outline-secondary {
+    border: 1.5px solid var(--border-color) !important;
+    color: var(--text-secondary) !important;
+    background: #ffffff !important;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.btn-outline-secondary:hover {
+    border-color: var(--text-secondary) !important;
+    color: var(--text-primary) !important;
+    background: var(--bg-main) !important;
+}
+
+/* Light Form Inputs */
+.form-control, .form-select {
+    background-color: #ffffff !important;
+    border: 1.5px solid var(--border-color) !important;
+    color: var(--text-primary) !important;
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--accent-crimson) !important;
+    box-shadow: 0 0 0 4px rgba(255, 23, 68, 0.15) !important;
+}
+
+.input-group-text {
+    background-color: #f1f5f9 !important;
+    border: 1.5px solid var(--border-color) !important;
+    border-right: none !important;
+    color: var(--text-secondary) !important;
+    border-radius: 10px 0 0 10px;
+}
+
+.input-group .form-control {
+    border-radius: 0 10px 10px 0;
+}
+
+/* Badges */
+.badge-crimson {
+    background-color: var(--crimson-light);
+    color: var(--accent-crimson);
+    border: 1px solid #fecdd3;
+    font-weight: 600;
+    padding: 0.4em 0.8em;
+    border-radius: 8px;
+}
+
+/* Node Footer Badge */
 .node-badge {
-    background: linear-gradient(135deg, #1e1b4b, #311b92);
-    border: 1px solid #6366f1;
-    color: #c7d2fe;
-    font-family: monospace;
-    font-size: 0.85rem;
-    padding: 0.35rem 0.75rem;
+    background-color: var(--crimson-light);
+    border: 1px solid #fecdd3;
+    color: var(--accent-crimson);
     border-radius: 20px;
+    padding: 6px 16px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 2px 8px rgba(255, 23, 68, 0.08);
 }
 
 footer {
-    margin-top: auto;
+    background-color: #ffffff;
     border-top: 1px solid var(--border-color);
-    background-color: #0b1120;
+    margin-top: auto;
+}
+
+/* GoDocs Hero Banner Accent */
+.hero-header {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 2rem 2.5rem;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 2rem;
 }

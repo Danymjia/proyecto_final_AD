@@ -1,7 +1,7 @@
 -- Esquema inicial para MySQL Slave (sin precarga de datos de semilla)
 -- Los datos serán replicados automáticamente desde mysql-master vía binlog.
 
-CREATE DATABASE IF NOT EXISTS tareas_db;
+CREATE DATABASE IF NOT EXISTS tareas_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE tareas_db;
 
 -- 1. Tabla estudiantes

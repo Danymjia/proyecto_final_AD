@@ -1,6 +1,6 @@
 -- Base de datos y tablas para el Sistema Distribuido de Envío de Tareas
 
-CREATE DATABASE IF NOT EXISTS tareas_db;
+CREATE DATABASE IF NOT EXISTS tareas_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE tareas_db;
 
 -- 1. Tabla estudiantes
@@ -80,4 +80,4 @@ INSERT INTO tareas (codigo, titulo, descripcion, fecha_limite) VALUES
 ('TAR-103', 'Bases de Datos: Replicación MySQL Master-Slave', 'Configurar replicación binlog entre un nodo Master y un Slave en MySQL 8.0 y verificar sincronización.', DATE_ADD(NOW(), INTERVAL 7 DAY)),
 ('TAR-104', 'Taller 1: Fundamentos de Docker Compose (VENCIDA)', 'Crear un archivo docker-compose básico para orquestar un backend en Python y una base de datos.', DATE_SUB(NOW(), INTERVAL 2 DAY)),
 ('TAR-105', 'Práctica 0: Introducción a Jinja2 y Flask (VENCIDA)', 'Desarrollar una plantilla base modular con Bootstrap 5 y paso de parámetros desde Flask.', DATE_SUB(NOW(), INTERVAL 5 DAY))
-ON DUPLICATE KEY UPDATE titulo=VALUES(titulo);
+ON DUPLICATE KEY UPDATE titulo=VALUES(titulo), descripcion=VALUES(descripcion);

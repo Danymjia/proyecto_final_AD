@@ -7,39 +7,41 @@
     <!-- Bootstrap 5 CSS & Fonts -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <nav class="navbar navbar-expand-lg sticky-top">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('tareas.listar_tareas') }}">
-                <i class="bi bi-cpu-fill fs-4 text-info"></i>
-                <span>DistriTask</span>
+            <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="{{ url_for('tareas.listar_tareas') }}">
+                <span class="brand-icon-box">
+                    <i class="bi bi-file-earmark-text-fill"></i>
+                </span>
+                <span class="brand-text">Sistema de Tareas</span>
             </a>
             
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             
             <div class="collapse navbar-collapse" id="navbarNav">
                 {% if current_user.is_authenticated %}
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
                     <li class="nav-item">
-                        <a class="nav-link text-light" href="{{ url_for('tareas.listar_tareas') }}">
+                        <a class="nav-link" href="{{ url_for('tareas.listar_tareas') }}">
                             <i class="bi bi-journal-text me-1"></i> Tareas
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-light" href="{{ url_for('entregas.mis_entregas') }}">
+                        <a class="nav-link" href="{{ url_for('entregas.mis_entregas') }}">
                             <i class="bi bi-check2-circle me-1"></i> Mis Entregas
                         </a>
                     </li>
                 </ul>
                 <div class="d-flex align-items-center gap-3">
-                    <span class="text-secondary small">
-                        <i class="bi bi-person-circle me-1"></i> {{ current_user.nombre }} ({{ current_user.codigo }})
+                    <span class="text-secondary small fw-medium">
+                        <i class="bi bi-person-circle me-1 text-danger"></i> {{ current_user.nombre }} ({{ current_user.codigo }})
                     </span>
                     <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm">
                         <i class="bi bi-box-arrow-right"></i> Salir
@@ -47,8 +49,8 @@
                 </div>
                 {% else %}
                 <div class="ms-auto">
-                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-info btn-sm">
-                        <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar Sesión
                     </a>
                 </div>
                 {% endif %}
@@ -61,7 +63,7 @@
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                    <div class="alert alert-{{ category if category != 'info' else 'primary' }} alert-dismissible fade show shadow-sm border-0 rounded-3" role="alert">
                         {{ message }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -72,18 +74,18 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="py-3 text-center text-secondary">
-        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-            <small>© 2026 Sistema Distribuido de Envío de Tareas — Arquitectura Multinodo</small>
+    <footer class="py-4 text-center">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+            <small class="text-secondary fw-medium">© 2026 Sistema Distribuido de Envío de Tareas — Arquitectura Multinodo</small>
             <div class="d-flex align-items-center gap-2">
                 <small class="text-muted">Servido por:</small>
                 <span class="node-badge">
-                    <i class="bi bi-hdd-network text-info me-1"></i> NODO: <strong class="text-light" id="node-name-display">{{ config.NODE_NAME }}</strong>
+                    <i class="bi bi-hdd-network me-1"></i> NODO: <strong id="node-name-display">{{ config.NODE_NAME }}</strong>
                 </span>
             </div>
         </div>
     </footer>
 
-    <script href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
